@@ -1,0 +1,12 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# build info
+*.tsbuildinfo
+
+# 走查截图（本地生成，不进仓库）
+qa/screens/

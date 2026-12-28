@@ -1,0 +1,132 @@
+/* ==========================================================================
+   APP ADDITIONS — 仅补齐设计稿未覆盖的元素，沿用 tokens 的字体/细线/间距语言
+   ========================================================================== */
+
+/* 付费墙余额行：设计稿为会员套餐，PRD 改为积分解锁后需要一个余额锚点 */
+.paywall__balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(245, 239, 230, 0.16);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 230, 0.55);
+}
+
+.paywall__balance b {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #ff5fa2;
+}
+
+.paywall__balance .paywall__short {
+  color: #ff4d5e;
+}
+
+html[lang='ar'] .paywall__balance {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* 付费墙始终是夜色表面（设计稿硬编码 #0A0709），
+   day 主题下 .btn 的 --ink / --accent 会变成深色，这里按夜色口径兜底 */
+.paywall .btn--line {
+  border-color: rgba(245, 239, 230, 0.62);
+  color: #f5efe6;
+}
+
+.paywall .btn--line:hover {
+  border-color: #ff5fa2;
+  color: #ff5fa2;
+}
+
+.paywall .btn--solid {
+  background: #ff2e88;
+  border-color: #ff2e88;
+  color: #14060c;
+}
+
+.paywall .btn--solid:hover {
+  background: #ff5fa2;
+  border-color: #ff5fa2;
+}
+
+.paywall .btn--solid:active {
+  background: #d51e6e;
+  border-color: #d51e6e;
+}
+
+/* 未开放地区（PRD M2-13）：复用锁定遮罩，但不出现价格与支付按钮 */
+body[data-state='unavailable'] .player__overlay--locked {
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(8, 5, 7, 0.55);
+}
+
+/* 集数徽标是拉丁计数，RTL 下保持 LTR，避免「PTS 50」被重排 */
+[dir='rtl'] .eprail__vip {
+  direction: ltr;
+}
+
+@media (max-width: 760px) {
+  body[data-state='unavailable'] .player__overlay--locked {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  body[data-state='unavailable'] .player__frame {
+    aspect-ratio: auto;
+    max-height: none;
+    display: block;
+  }
+
+  body[data-state='unavailable'] .player__frame > img {
+    height: 232px;
+  }
+
+  body[data-state='unavailable'] .player__top,
+  body[data-state='unavailable'] .player__bottom,
+  body[data-state='unavailable'] .player__bigplay {
+    display: none;
+  }
+
+  body[data-state='unavailable'] .player__overlay--locked {
+    position: static;
+    display: block;
+    background: transparent;
+  }
+
+  body[data-state='unavailable'] .paywall {
+    max-height: none;
+    border: 0;
+    border-top: 2px solid #ff2e88;
+    padding: 22px 20px 28px;
+  }
+
+  body[data-state='unavailable'] .paywall__fine {
+    display: none;
+  }
+}
+
+/* 未开放地区：提醒登记后的确认语 */
+.paywall__note {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  color: rgba(245, 239, 230, 0.55);
+  text-transform: uppercase;
+}
+
+html[lang='ar'] .paywall__note {
+  letter-spacing: 0;
+  text-transform: none;
+}

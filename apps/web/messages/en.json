@@ -1,0 +1,289 @@
+{
+  "page": {
+    "home": "Home"
+  },
+  "nav": {
+    "discover": "Discover",
+    "series": "Series",
+    "studio": "Studio",
+    "community": "Community",
+    "plans": "Membership",
+    "login": "Sign in",
+    "me": "Me"
+  },
+  "strip": {
+    "left": "SG / VOL.02 — WINTER 2026",
+    "mid": "18+ ADULT SHORT DRAMA · MINORS PROHIBITED",
+    "right": "SHANGHAI · 02:14"
+  },
+  "hero": {
+    "eyebrow": "Original series · first look",
+    "title1": "The Night",
+    "title2": "You Left",
+    "m1": "S01 · 8 eps",
+    "m2": "12 min each",
+    "m3": "Erotic thriller",
+    "m4": "4K · ZH / EN / AR subs",
+    "syn": "2:14 a.m. She comes back to Room 909 with a suitcase and a key card that no longer works. Someone is waiting at the end of the corridor. Eight nights, eight episodes, one drawer that should have stayed shut.",
+    "play": "Watch episode 1",
+    "trailer": "Trailer",
+    "eps": "Episodes",
+    "cast": "Starring Lin Che · Zhou Yin　Dir. Shen Ye　DP Chen Mo",
+    "stat1": "Audience score",
+    "stat2": "This week",
+    "stat3": "Rating",
+    "figcap": "EP.01 — end of the corridor 02:14",
+    "age": "18+"
+  },
+  "week": {
+    "idx": "01",
+    "title": "This Week",
+    "sub": "TOP 4 · UPDATED 12.28",
+    "more": "Full chart →"
+  },
+  "p1": {
+    "t": "The Night You Left",
+    "en": "夜之尽头",
+    "meta": "8 eps · erotic thriller"
+  },
+  "p2": {
+    "t": "Blood Orchid",
+    "en": "血兰",
+    "meta": "6 eps · revenge"
+  },
+  "p3": {
+    "t": "Silent Room",
+    "en": "909 房",
+    "meta": "4 eps · locked room"
+  },
+  "p4": {
+    "t": "Red in the Mirror",
+    "en": "镜中红裙",
+    "meta": "5 eps · mystery"
+  },
+  "band": {
+    "label": "Editor’s note / 02",
+    "quote": "Everything true expires at two in the morning.",
+    "body": "We do not make sweet things. All eight shorts this season are about adult choices — desire, the price of it, and the people who keep their eyes open after the lights go out.",
+    "n1": "The price of desire",
+    "n2": "The door at the end",
+    "n3": "After lights out",
+    "cta": "Read the note",
+    "sig": "— The editors, Shanghai",
+    "cap": "PLATE 02 — unused frame"
+  },
+  "cont": {
+    "idx": "02",
+    "title": "Continue",
+    "sub": "4 unfinished",
+    "more": "History →",
+    "r1": {
+      "t": "The Night You Left",
+      "meta": "EP.04 · 4 min left",
+      "sub": "A second breath behind the door"
+    },
+    "r2": {
+      "t": "Blood Orchid",
+      "meta": "EP.02 · 9 min left",
+      "sub": "She left the knife in the middle of the table"
+    },
+    "r3": {
+      "t": "Room 909",
+      "meta": "EP.01 · just started",
+      "sub": "The key card died at 02:14"
+    },
+    "r4": {
+      "t": "Coastline · special",
+      "meta": "Short · 52 min left",
+      "sub": "Before the tide reached the tyres"
+    }
+  },
+  "feat": {
+    "label": "Special presentation / short film",
+    "title": "Coastline",
+    "body": "He parks on the coastal road. She does not get out. By the time the tide reaches the tyres, they finally start telling the truth.",
+    "meta": "18 min · 2026 · 4K",
+    "cta": "Play the short"
+  },
+  "new": {
+    "idx": "03",
+    "title": "Just In",
+    "sub": "6 new this week",
+    "more": "Schedule →"
+  },
+  "n1": {
+    "t": "The Seventh in the Lift",
+    "en": "电梯里的第七个人",
+    "g": "Thriller",
+    "d": "6 eps",
+    "r": "18+"
+  },
+  "n2": {
+    "t": "Her Second Face",
+    "en": "她的第二张脸",
+    "g": "Mystery",
+    "d": "8 eps",
+    "r": "18+"
+  },
+  "n3": {
+    "t": "Night Shift",
+    "en": "夜班护士",
+    "g": "Erotic",
+    "d": "5 eps",
+    "r": "18+"
+  },
+  "n4": {
+    "t": "Hotel Rose",
+    "en": "玫瑰酒店",
+    "g": "Ensemble",
+    "d": "12 eps",
+    "r": "16+"
+  },
+  "n5": {
+    "t": "Silent Room",
+    "en": "无声房间",
+    "g": "Psychological",
+    "d": "4 eps",
+    "r": "18+"
+  },
+  "n6": {
+    "t": "Letters on Friday",
+    "en": "星期五的信",
+    "g": "Romance",
+    "d": "10 eps",
+    "r": "16+"
+  },
+  "list": {
+    "title": "Title",
+    "series": "Genre",
+    "len": "Episodes",
+    "rate": "Rating"
+  },
+  "foot": {
+    "platform": "Platform",
+    "create": "Create",
+    "about": "About",
+    "f1": "Discover",
+    "f2": "Series",
+    "f3": "Membership",
+    "f4": "Get the app",
+    "f5": "Creator program",
+    "f6": "AI studio",
+    "f7": "Asset rules",
+    "f8": "Revenue",
+    "f9": "About us",
+    "f10": "Content policy",
+    "f11": "Privacy",
+    "f12": "Terms",
+    "note": "This platform is for users aged 18 and over.",
+    "copy": "© 2026 SECRET GARDEN — ALL RIGHTS RESERVED",
+    "lang": "Language",
+    "watch": "Watch",
+    "make": "Make",
+    "legal": "Legal",
+    "plans": "Membership",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy",
+    "age": "18+ notice",
+    "desc": "Secret Garden is an 18+ short-drama and creator community. The stories happen at night; the rest of the time we sleep.",
+    "addr": "Shanghai · 18+ only"
+  },
+  "state": {
+    "k": "State",
+    "default": "Default",
+    "locked": "Locked",
+    "loading": "Loading",
+    "error": "Error",
+    "guest": "Signed out",
+    "empty": "Empty",
+    "hint": "URL ?state=",
+    "unavailable": "Unavailable"
+  },
+  "w": {
+    "back": "Back to series",
+    "series": "The Night You Left",
+    "play": "Play",
+    "next": "Next",
+    "cc": "Subs EN",
+    "pay": {
+      "k": "EP.05 — Unlock required",
+      "t1": "From episode 5,",
+      "t2": "the door opens only for those who unlock",
+      "sub": "First 4 episodes free · episode 5 onward locked",
+      "progress": "4 watched · 4 remaining",
+      "single": "Single episode",
+      "singleNote": "This episode · permanent",
+      "series": "Whole series",
+      "seriesNote": "4 remaining · 20% off",
+      "seriesSave": "Save 40 credits",
+      "cta": "Unlock this episode · 50 credits",
+      "ctaSeries": "Unlock all 4 · 160 credits",
+      "alt": "Not enough credits? Top up",
+      "fine": "Credits are deducted instantly · playback resumes right after unlock · 18+ only",
+      "balance": "Balance",
+      "credit": "credits",
+      "shortfall": "40 credits short",
+      "pts": "PTS",
+      "login": "Log in to unlock",
+      "loginNote": "Unlocks and balance follow your account across devices",
+      "unlocking": "Unlocking…",
+      "off": {
+        "t": "Paid unlock is not available in your region yet",
+        "s": "Local payment channels are not signed yet, so prices and pay buttons are disabled. We will tell you when it opens.",
+        "cta": "Notify me",
+        "done": "Registered — we will let you know",
+        "fav": "Follow series first"
+      }
+    },
+    "load": "Loading EP.{no} · 4K · HDR",
+    "err": {
+      "t": "Playback stopped",
+      "sub": "Lost connection to the edge node (V-4021). Your progress was saved at {time}.",
+      "retry": "Reload"
+    },
+    "guest": {
+      "t": "Sign in to continue",
+      "sub": "The first 3 episodes are free. Episode 4 onward needs a login, and your progress syncs across devices.",
+      "cta": "Sign in with phone"
+    },
+    "meta": {
+      "date": "Updated 12.24.2026",
+      "len": "12 min 40 sec"
+    },
+    "title": "Behind the Door",
+    "syn": "The door was never locked. What she opens is not Room 909 but the room from three years ago — the same smell, the same shirt, and someone else. Zhou Yin stands by the window and does not turn around.",
+    "cast": "Lin Che / Zhou Yin",
+    "director": "Dir. Shen Ye",
+    "tags": "Erotic thriller · slow burn · handheld",
+    "prev": "EP.03 The Second Cup",
+    "nextep": "EP.05 Her Name",
+    "eplist": "All episodes · 8",
+    "ep1": "End of the Corridor",
+    "ep2": "Key Card Expired",
+    "ep3": "The Second Cup",
+    "ep4": "Behind the Door",
+    "ep5": "Her Name",
+    "ep6": "The Third Night",
+    "ep7": "The Drawer",
+    "ep8": "Before Daylight",
+    "now": "Now playing",
+    "note": "Unlocked episodes stay available. Episode 8 hides a bonus scene — headphones recommended."
+  },
+  "aria": {
+    "nav": "Main",
+    "menu": "Menu",
+    "lang": "Language",
+    "theme": "Theme",
+    "play": "Play",
+    "progress": "Playback progress",
+    "fullscreen": "Fullscreen",
+    "plans": "Unlock options"
+  },
+  "brand": "Secret Garden",
+  "arrow": "→",
+  "t1": "New series BLOOD ORCHID — tonight 22:00",
+  "t2": "First month ¥9.9 — cancel anytime",
+  "t3": "Arabic subtitles available now",
+  "t4": "THE NIGHT YOU LEFT — #1 for three weeks",
+  "t5": "Short film COASTLINE — free this week"
+}

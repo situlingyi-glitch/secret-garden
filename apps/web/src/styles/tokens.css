@@ -1,0 +1,144 @@
+/* ==========================================================================
+   SECRET GARDEN — DESIGN TOKENS  v2 / batch 01
+   Two complete themes. Not an inversion of one another:
+   NIGHT  = 夜色 / 霓虹 / 骨白，图像全彩直出
+   DAYLIGHT = 冷白 / 粉雾 / 墨黑，图像降饱和、压黑位，细线框
+   ========================================================================== */
+
+:root {
+  /* ---- type families ---- */
+  --font-display: "Anton", "Archivo", "Noto Sans SC Display", "Noto Sans CJK SC", "Nimbus Sans Narrow", sans-serif;
+  --font-ui: "Archivo", "Noto Sans SC Display", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Noto Serif CJK SC", serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans Mono CJK SC", ui-monospace, monospace;
+
+  /* ---- radii: hard edges only ---- */
+  --r-0: 0px;
+  --r-1: 2px;
+  --r-2: 4px;
+
+  /* ---- spacing (4pt base, editorial jumps) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 112px;
+  --s-10: 160px;
+
+  /* ---- layout ---- */
+  --pad: clamp(20px, 4.2vw, 68px);
+  --gutter: clamp(16px, 1.6vw, 24px);
+  --maxw: 1680px;
+  --mast-h: 66px;
+
+  /* ---- type scale (fluid) ---- */
+  --fs-mega: clamp(60px, 10.4vw, 168px);
+  --fs-display: clamp(46px, 6.6vw, 104px);
+  --fs-h2: clamp(32px, 3.9vw, 58px);
+  --fs-h3: clamp(20px, 1.7vw, 26px);
+  --fs-lead: clamp(17px, 1.25vw, 20px);
+  --fs-body: 15px;
+  --fs-small: 13px;
+  --fs-meta: 11px;
+
+  --track-meta: 0.16em;
+  --track-tight: -0.025em;
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
+  --dur-1: 160ms;
+  --dur-2: 280ms;
+  --dur-3: 560ms;
+}
+
+/* ============================ NIGHT / BLACK-PINK ========================= */
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --bg: #0A0709;          /* 近黑 */
+  --surface: #140B10;     /* 玫瑰黑 */
+  --surface-2: #1D1017;   /* 玫瑰黑 +1 */
+  --surface-3: #261419;
+
+  --ink: #F5EFE6;         /* 骨白 */
+  --ink-2: rgba(245, 239, 230, 0.72);
+  --ink-3: rgba(245, 239, 230, 0.46);
+  --ink-4: rgba(245, 239, 230, 0.24);
+
+  --line: rgba(245, 239, 230, 0.15);
+  --line-2: rgba(245, 239, 230, 0.34);
+  --line-3: rgba(245, 239, 230, 0.62);
+
+  --accent: #FF2E88;      /* 荧光玫红 */
+  --accent-hover: #FF5FA2;/* 热粉 */
+  --accent-press: #D51E6E;
+  --accent-ink: #14060C;  /* 玫红底上的字 */
+  --rose: #FF5FA2;
+
+  --inv-bg: #F5EFE6;
+  --inv-ink: #0A0709;
+  --inv-ink-2: rgba(10, 7, 9, 0.66);
+  --inv-line: rgba(10, 7, 9, 0.2);
+  --inv-accent: #D81B60;
+
+  --danger: #FF4D5E;
+  --success: #7BD8A8;
+
+  --scrim: rgba(10, 7, 9, 0.66);
+  --img-filter: saturate(1.02) contrast(1.02);
+  --img-hover: saturate(1.12) brightness(1.06);
+  --poster-border: 0 solid transparent;
+  --grain: 0.055;
+  --shadow-hard: 0 18px 40px -22px rgba(0, 0, 0, 0.9);
+
+  --tick-bg: #140B10;
+  --tick-ink: #F5EFE6;
+}
+
+/* ============================ DAYLIGHT / WHITE-PINK ====================== */
+[data-theme="day"] {
+  color-scheme: light;
+
+  --bg: #FBF7F6;          /* 冷白 */
+  --surface: #F3DDE3;     /* 粉雾 */
+  --surface-2: #EED2DA;
+  --surface-3: #E6C2CD;
+
+  --ink: #1A1114;         /* 墨黑 */
+  --ink-2: rgba(26, 17, 20, 0.68);
+  --ink-3: rgba(26, 17, 20, 0.46);
+  --ink-4: rgba(26, 17, 20, 0.22);
+
+  --line: rgba(26, 17, 20, 0.15);
+  --line-2: rgba(26, 17, 20, 0.38);
+  --line-3: rgba(26, 17, 20, 0.72);
+
+  --accent: #D81B60;      /* 玫红 */
+  --accent-hover: #B0124D;
+  --accent-press: #8C0E3D;
+  --accent-ink: #FFF7F9;
+  --rose: #D81B60;
+
+  --inv-bg: #1A1114;
+  --inv-ink: #FBF7F6;
+  --inv-ink-2: rgba(251, 247, 246, 0.64);
+  --inv-line: rgba(251, 247, 246, 0.22);
+  --inv-accent: #FF5FA2;
+
+  --danger: #C0111F;
+  --success: #1E7A52;
+
+  --scrim: rgba(26, 17, 20, 0.6);
+  --img-filter: saturate(0.92) contrast(0.99) brightness(1.02);
+  --img-hover: saturate(1.04) brightness(1.03);
+  --poster-border: 1px solid rgba(26, 17, 20, 0.16);
+  --grain: 0.03;
+  --shadow-hard: 0 16px 32px -26px rgba(26, 17, 20, 0.5);
+
+  --tick-bg: #F3DDE3;
+  --tick-ink: #1A1114;
+}
