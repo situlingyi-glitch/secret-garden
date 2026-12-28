@@ -1,0 +1,82 @@
+# 本地依赖：Postgres 16 + Redis 7 + MinIO（S3 兼容对象存储）
+# 只负责基础设施，不含应用容器；应用用 make run / make run-worker / make run-cron 在宿主机跑。
+name: secret-garden
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: secret-garden-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-secret_garden}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret_garden}
+      POSTGRES_DB: ${POSTGRES_DB:-secret_garden}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-secret_garden} -d ${POSTGRES_DB:-secret_garden}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: secret-garden-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: secret-garden-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  # 初始化桶：幂等创建，已存在则跳过
+  minio-init:
+    image: minio/mc:latest
+    container_name: secret-garden-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-secret-garden-media}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}" &&
+        mc mb --ignore-existing "local/$${MINIO_BUCKET}" &&
+        echo "minio bucket ready: $${MINIO_BUCKET}"
+    restart: "no"
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:

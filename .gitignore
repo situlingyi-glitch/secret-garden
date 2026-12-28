@@ -1,0 +1,14 @@
+# 本地环境与产物
+.env
+bin/
+dist/
+*.zip
+tmp/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+
+# 系统
+.DS_Store

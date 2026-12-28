@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+bin
+dist
+*.zip
+.env
+.idea
+.vscode
+tmp
