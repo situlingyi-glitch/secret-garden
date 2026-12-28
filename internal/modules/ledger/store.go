@@ -31,9 +31,10 @@ func (e *alreadyUnlockedError) Error() string { return "ledger: 该内容已解�
 
 // accountRow 是三桶账户的内存视图；行锁由 lockAccounts 保证。
 type accountRow struct {
-	ID      int64
-	Bucket  string
-	Balance int64
+	ID        int64
+	Bucket    string
+	Balance   int64
+	Suspended bool
 }
 
 type accountSet map[string]*accountRow
@@ -52,7 +53,7 @@ func (s *service) lockAccounts(ctx context.Context, tx pgx.Tx, userID string) (a
 		return nil, apperr.Internal(err)
 	}
 
-	rows, err := tx.Query(ctx, `SELECT id, bucket, balance FROM credit_account
+	rows, err := tx.Query(ctx, `SELECT id, bucket, balance, suspended FROM credit_account
 			WHERE user_id = $1 AND bucket IN ('purchased', 'gift', 'frozen')
 			ORDER BY bucket
 			FOR UPDATE`, userID)
@@ -64,7 +65,7 @@ func (s *service) lockAccounts(ctx context.Context, tx pgx.Tx, userID string) (a
 	accounts := make(accountSet, 3)
 	for rows.Next() {
 		acc := &accountRow{}
-		if err := rows.Scan(&acc.ID, &acc.Bucket, &acc.Balance); err != nil {
+		if err := rows.Scan(&acc.ID, &acc.Bucket, &acc.Balance, &acc.Suspended); err != nil {
 			return nil, apperr.Internal(err)
 		}
 		accounts[acc.Bucket] = acc
@@ -91,6 +92,16 @@ func (s *service) applyDelta(ctx context.Context, tx pgx.Tx, acc *accountRow, de
 	}
 	acc.Balance = next
 	return next, nil
+}
+
+// ensureNotSuspended 拒绝已因对账差异被冻结账户的扣费类操作（§4.11 失败处理）。
+func ensureNotSuspended(accounts accountSet) error {
+	for _, bucket := range []string{"purchased", "gift", "frozen"} {
+		if acc := accounts[bucket]; acc != nil && acc.Suspended {
+			return apperr.New(apperr.CodeForbidden, "账户对账异常已冻结，请联系客服")
+		}
+	}
+	return nil
 }
 
 // entrySpec 是一条分录。
@@ -177,19 +188,28 @@ func insertOutbox(ctx context.Context, tx pgx.Tx, eventType, aggregateType, aggr
 
 // idemSnapshot 是请求层幂等缓存的业务结果；不含 playToken（§4.6）。
 type idemSnapshot struct {
-	Operation      string           `json:"operation"`
-	TxnNo          string           `json:"txn_no"`
-	Scope          string           `json:"scope"`
-	Unlocked       []int            `json:"unlocked"`
-	Balance        int64            `json:"balance"`
-	EntitlementID  string           `json:"entitlement_id"`
-	PlayEpisodeID  string           `json:"play_episode_id"`
-	Credits        int64            `json:"credits"`
-	SettlementBase float64          `json:"settlement_base"`
-	ConsumedLots   []apiConsumedLot `json:"consumed_lots"`
-	RefundNo       string           `json:"refund_no,omitempty"`
-	RefundAmount   float64          `json:"refund_amount,omitempty"`
-	Currency       string           `json:"currency,omitempty"`
+	Operation      string             `json:"operation"`
+	TxnNo          string             `json:"txn_no"`
+	Scope          string             `json:"scope"`
+	Unlocked       []int              `json:"unlocked"`
+	Balance        int64              `json:"balance"`
+	EntitlementID  string             `json:"entitlement_id"`
+	PlayEpisodeID  string             `json:"play_episode_id"`
+	Credits        int64              `json:"credits"`
+	SettlementBase float64            `json:"settlement_base"`
+	ConsumedLots   []apiConsumedLot   `json:"consumed_lots"`
+	RefundNo       string             `json:"refund_no,omitempty"`
+	RefundAmount   float64            `json:"refund_amount,omitempty"`
+	Currency       string             `json:"currency,omitempty"`
+	Refunds        []apiChannelRefund `json:"refunds,omitempty"`
+}
+
+// apiChannelRefund 是落库快照用的按渠道退款明细。
+type apiChannelRefund struct {
+	Channel  string  `json:"channel"`
+	Credits  int64   `json:"credits"`
+	Amount   float64 `json:"amount"`
+	Currency string  `json:"currency"`
 }
 
 // apiConsumedLot 是落库快照用的批次明细结构。

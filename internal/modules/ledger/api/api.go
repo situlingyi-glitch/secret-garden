@@ -44,6 +44,10 @@ type Service interface {
 
 	// GenerateStatement 生成某合同某国某期的版权结算单（§8.7）。
 	GenerateStatement(ctx context.Context, in StatementInput) (*Statement, error)
+
+	// Reconcile 对账：I3 两段校验（分桶余额 / 冻结桶）+ 批次冻结辅助校验；
+	// 差异落 reconciliation_diff、冻结账户并告警（§4.8 / §4.11）。
+	Reconcile(ctx context.Context, limit int) (*ReconcileReport, error)
 }
 
 // Wallet 钱包摘要。
@@ -173,12 +177,15 @@ type RefundQuoteInput struct {
 }
 
 // RefundLine 退款分摊明细（refund_allocation 前身）。
+// SourceOrderNo 是该批次原始充值订单；Channel 来自该订单支付流水（缺失记 unknown）。
 type RefundLine struct {
-	LotNo      string
-	FundSource string
-	Credits    int64
-	UnitCost   float64
-	Amount     float64
+	LotNo         string
+	FundSource    string
+	SourceOrderNo string
+	Channel       string
+	Credits       int64
+	UnitCost      float64
+	Amount        float64
 }
 
 // RefundQuote 退款试算结果。
@@ -193,12 +200,20 @@ type RefundQuote struct {
 	ExpiresAt         time.Time
 }
 
-// RefundInput 执行退款入参。
+// RefundInput 执行退款入参。OrderNo 只作为 origin_order_id 记录，不参与批次过滤。
 type RefundInput struct {
 	UserID     string
 	OrderNo    string
 	QuoteToken string
 	IdemKey    string
+}
+
+// ChannelRefund 是按支付渠道拆分的退款金额（退款原路原币）。
+type ChannelRefund struct {
+	Channel  string
+	Credits  int64
+	Amount   float64
+	Currency string
 }
 
 // RefundResult 退款结果。
@@ -208,6 +223,7 @@ type RefundResult struct {
 	Credits  int64
 	Amount   float64
 	Currency string
+	Refunds  []ChannelRefund
 }
 
 // FreezeInput 冻结积分入参（按 FEFO 从批次划入 frozen_amount）。
@@ -311,4 +327,21 @@ type Statement struct {
 	CarryAdjustmentUSD float64
 	PayableUSD         float64
 	Lines              []StatementLine
+}
+
+// ReconcileDiff 是一条对账差异（落 reconciliation_diff，不允许改数抹平）。
+type ReconcileDiff struct {
+	Kind        string // i3_bucket | i3_frozen | lot_frozen
+	SubjectType string // credit_account | credit_lot
+	SubjectID   string
+	ReasonCode  string
+	Expected    int64
+	Actual      int64
+}
+
+// ReconcileReport 对账结果。
+type ReconcileReport struct {
+	Checked           int
+	Diffs             []ReconcileDiff
+	SuspendedAccounts []string // 因差异被冻结的账户 ID
 }

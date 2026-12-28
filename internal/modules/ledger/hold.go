@@ -113,6 +113,9 @@ func (s *service) Freeze(ctx context.Context, in api.FreezeInput) (*api.Hold, er
 	if err != nil {
 		return nil, err
 	}
+	if err := ensureNotSuspended(accounts); err != nil {
+		return nil, err
+	}
 	if hold, err := s.loadHold(ctx, tx, in.UserID, in.TaskNo, true); err != nil {
 		return nil, err
 	} else if hold != nil {
@@ -330,6 +333,12 @@ func (s *service) settle(ctx context.Context, userID, taskNo string, actual int6
 	accounts, err := s.lockAccounts(ctx, tx, userID)
 	if err != nil {
 		return nil, err
+	}
+	// 对账冻结只拦"扣费"；全额解冻（actual=0）必须放行，否则资金会永久卡在冻结桶。
+	if actual > 0 {
+		if err := ensureNotSuspended(accounts); err != nil {
+			return nil, err
+		}
 	}
 	hold, err := s.loadHold(ctx, tx, userID, taskNo, true)
 	if err != nil {

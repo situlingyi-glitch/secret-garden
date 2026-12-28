@@ -394,6 +394,9 @@ func (s *service) Unlock(ctx context.Context, in api.UnlockInput) (*api.UnlockRe
 	if err != nil {
 		return nil, err
 	}
+	if err := ensureNotSuspended(accounts); err != nil {
+		return nil, err
+	}
 	// 拿到账户锁后重新检查幂等记录：并发同键请求在此串行化。
 	if snap, err := s.findIdem(ctx, tx, in.UserID, in.IdempotencyKey, now); err != nil {
 		return nil, err

@@ -9,6 +9,7 @@
 package ledger
 
 import (
+	"log/slog"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -31,6 +32,7 @@ type Config struct {
 	QuoteSecret string
 	QuoteTTL    time.Duration
 	IdemTTL     time.Duration
+	Logger      *slog.Logger
 }
 
 // New 构造账本模块。Playback 允许为空（例如纯账务的离线作业），此时不签发 playToken。
@@ -47,6 +49,10 @@ func New(cfg Config) api.Service {
 	if idemTTL <= 0 {
 		idemTTL = defaultIdemTTL
 	}
+	logger := cfg.Logger
+	if logger == nil {
+		logger = slog.Default()
+	}
 	return &service{
 		pool:        cfg.Pool,
 		playback:    cfg.Playback,
@@ -54,6 +60,7 @@ func New(cfg Config) api.Service {
 		quoteSecret: []byte(cfg.QuoteSecret),
 		quoteTTL:    quoteTTL,
 		idemTTL:     idemTTL,
+		log:         logger,
 	}
 }
 
@@ -64,4 +71,5 @@ type service struct {
 	quoteSecret []byte
 	quoteTTL    time.Duration
 	idemTTL     time.Duration
+	log         *slog.Logger
 }

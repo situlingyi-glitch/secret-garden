@@ -37,6 +37,8 @@ const (
 	CodePaymentChannelNotAvailable = "PAYMENT_CHANNEL_NOT_AVAILABLE"
 	CodeChannelNotAllowedInRegion  = "CHANNEL_NOT_ALLOWED_IN_REGION"
 	CodeRefundQuoteExpired         = "REFUND_QUOTE_EXPIRED"
+	CodeRefundAmountExceeded       = "REFUND_AMOUNT_EXCEEDED"
+	CodeNoRefundableLot            = "NO_REFUNDABLE_LOT"
 
 	// AI 创作
 	CodeTaskNotCancelable = "TASK_NOT_CANCELABLE"
@@ -110,6 +112,8 @@ var httpStatus = map[string]int{
 	CodePaymentChannelNotAvailable: 200,
 	CodeChannelNotAllowedInRegion:  400,
 	CodeRefundQuoteExpired:         200,
+	CodeRefundAmountExceeded:       200,
+	CodeNoRefundableLot:            200,
 
 	CodeTaskNotCancelable: 200,
 

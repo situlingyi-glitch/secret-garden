@@ -9,10 +9,8 @@ import (
 	"github.com/secret-garden/secret-garden/internal/platform/apperr"
 )
 
-// TestC2MixedBucketConsumeOrder 用例 C2：赠送 50 + 充值 100，解锁 60 →
-// 先扣赠送 50 再扣充值 10，两条 debit 分录各带 lot_id。
-// 注：§4.11 C2 原文写"余额 40"，但 150 − 60 = 90；这里按桶守恒断言 90，
-// 已在交付说明中登记为文档算术待确认项。
+// TestC2MixedBucketConsumeOrder 用例 C2（架构 v1.11）：赠送 50 + 充值 100，解锁 60 →
+// 先扣赠送 50 再扣充值 10；断言 gift=0、purchased=90、合计 90。
 func TestC2MixedBucketConsumeOrder(t *testing.T) {
 	e := newEnv(t, envOpts{episodeCredits: 60})
 	e.grantGift(50, e.clock.Now().Add(30*24*time.Hour), "gift-register")
@@ -62,6 +60,22 @@ func TestC2MixedBucketConsumeOrder(t *testing.T) {
 	}
 	if paidRemaining != 90 || paidStatus != "active" {
 		t.Fatalf("充值批次期望 90/active，实际 %d/%s", paidRemaining, paidStatus)
+	}
+
+	var giftBalance, purchasedBalance int64
+	if err := e.pool.QueryRow(e.ctx, `SELECT balance FROM credit_account
+		WHERE user_id = $1 AND bucket = 'gift'`, e.userID).Scan(&giftBalance); err != nil {
+		t.Fatalf("查询赠送桶余额失败: %v", err)
+	}
+	if err := e.pool.QueryRow(e.ctx, `SELECT balance FROM credit_account
+		WHERE user_id = $1 AND bucket = 'purchased'`, e.userID).Scan(&purchasedBalance); err != nil {
+		t.Fatalf("查询充值桶余额失败: %v", err)
+	}
+	if giftBalance != 0 || purchasedBalance != 90 {
+		t.Fatalf("桶余额期望 gift=0 / purchased=90，实际 %d/%d", giftBalance, purchasedBalance)
+	}
+	if giftBalance+purchasedBalance != 90 {
+		t.Fatalf("可用合计期望 90，实际 %d", giftBalance+purchasedBalance)
 	}
 
 	assertInvariants(t, e.pool)

@@ -2,6 +2,8 @@ package ledger
 
 import (
 	"context"
+	"io"
+	"log/slog"
 	"strconv"
 	"sync"
 	"testing"
@@ -95,6 +97,7 @@ func newEnv(t *testing.T, opts envOpts) *env {
 		Playback:    pb,
 		Now:         clock.Now,
 		QuoteSecret: testQuoteSecret,
+		Logger:      slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	return e
 }
@@ -169,6 +172,15 @@ func (e *env) grantGift(credits int64, expiresAt time.Time, ref string) *api.Gra
 		e.t.Fatalf("赠送发放失败: %v", err)
 	}
 	return res
+}
+
+// addPayment 写入一笔成功支付流水，用于退款渠道拆分与回填校验。
+func (e *env) addPayment(orderNo, channel string, amount float64) {
+	e.t.Helper()
+	e.exec(`INSERT INTO payment_transaction
+			(order_no, user_id, country_code, channel, channel_txn_id, amount, currency, status)
+			VALUES ($1, $2, 'US', $3, $4, $5, 'USD', 'succeeded')`,
+		orderNo, e.userID, channel, channel+"-"+orderNo, amount)
 }
 
 func (e *env) quote(scope api.UnlockScope, epNo int) *api.UnlockQuote {

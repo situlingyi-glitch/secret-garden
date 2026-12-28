@@ -51,10 +51,10 @@ func TestC10GiftNotShareable(t *testing.T) {
 	assertInvariants(t, e.pool)
 }
 
-// TestC12CrossMonthRefundAdjustment 用例 C12：跨月退款冲减并入下一期，历史结算单不变。
-// 注：§8.7 的公式是"退款月份 + 1 个月"，因此 11 月退款在 12 月结算单体现；
-// 用例原文写"11 月结算 carry=-2.00"，与公式相差一期，已登记待架构确认。
-func TestC12CrossMonthRefundAdjustment(t *testing.T) {
+// TestC12RefundAdjustmentInNextMonth 用例 C12（架构 v1.11）：
+// 10 月结算已出 → 11 月退款 → 冲减并入 12 月结算（退款月 + 1）。
+// 显式断言：11 月结算单不含该 carry，历史 10 月单不变，settlement_line 金额恒 ≥0。
+func TestC12RefundAdjustmentInNextMonth(t *testing.T) {
 	e := newEnv(t, envOpts{episodeCredits: 40, totalEpisodes: 10, shareRatio: 0.5})
 	e.clock.Set(time.Date(2026, 10, 15, 0, 0, 0, 0, time.UTC))
 	e.grantPaid("OD-C12", 100, 10) // unit_cost 0.10
@@ -95,6 +95,9 @@ func TestC12CrossMonthRefundAdjustment(t *testing.T) {
 	}
 	if nov.CurrentAmountUSD != 0 || nov.CarryAdjustmentUSD != 0 || nov.PayableUSD != 0 {
 		t.Fatalf("11 月结算期望 0/0/0（冲减按公式并入 12 月），实际 %+v", nov)
+	}
+	if got := e.count(`SELECT count(*) FROM settlement_adjustment WHERE settle_period = '2026-11-01'`); got != 0 {
+		t.Fatalf("11 月不应有冲减行，实际 %d 条", got)
 	}
 
 	dec, err := e.svc.GenerateStatement(e.ctx, api.StatementInput{

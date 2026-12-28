@@ -62,6 +62,8 @@ func TestC9RefundAcrossOrders(t *testing.T) {
 	e.mustUnlock(api.ScopeEpisode, 1, "c9-unlock")
 	e.grantPaid("OD-B", 100, 8) // unit_cost 0.08
 	e.grantGift(50, e.clock.Now().Add(30*24*time.Hour), "gift-c9")
+	e.addPayment("OD-A", "stripe", 6)
+	e.addPayment("OD-B", "paypal", 8)
 
 	quote, err := e.svc.RefundQuote(e.ctx, api.RefundQuoteInput{UserID: e.userID, OrderNo: "OD-A"})
 	if err != nil {
@@ -82,6 +84,12 @@ func TestC9RefundAcrossOrders(t *testing.T) {
 	if quote.Breakdown[1].UnitCost != 0.08 || quote.Breakdown[1].Amount != 8.00 {
 		t.Fatalf("订单 B 分摊期望 100×0.08=$8.00，实际 %+v", quote.Breakdown[1])
 	}
+	if quote.Breakdown[0].SourceOrderNo != "OD-A" || quote.Breakdown[0].Channel != "stripe" {
+		t.Fatalf("订单 A 分摊应带 source_order_no=OD-A / channel=stripe，实际 %+v", quote.Breakdown[0])
+	}
+	if quote.Breakdown[1].SourceOrderNo != "OD-B" || quote.Breakdown[1].Channel != "paypal" {
+		t.Fatalf("订单 B 分摊应带 source_order_no=OD-B / channel=paypal，实际 %+v", quote.Breakdown[1])
+	}
 
 	res, err := e.svc.Refund(e.ctx, api.RefundInput{
 		UserID: e.userID, OrderNo: "OD-A", QuoteToken: quote.QuoteToken, IdemKey: "refund-c9",
@@ -94,6 +102,21 @@ func TestC9RefundAcrossOrders(t *testing.T) {
 	}
 	if got := e.count(`SELECT count(*) FROM refund_allocation`); got != 2 {
 		t.Fatalf("退款分摊明细期望 2 条，实际 %d", got)
+	}
+	if got := e.count(`SELECT count(*) FROM refund_allocation
+		WHERE source_order_id IN ('OD-A', 'OD-B') AND channel IN ('stripe', 'paypal')
+		  AND fx_rate_snapshot = 1`); got != 2 {
+		t.Fatalf("退款分摊应回填来源订单/渠道/汇率快照，实际匹配 %d 条", got)
+	}
+	if len(res.Refunds) != 2 {
+		t.Fatalf("按渠道拆分期望 2 条，实际 %+v", res.Refunds)
+	}
+	channelAmounts := map[string]float64{}
+	for _, item := range res.Refunds {
+		channelAmounts[item.Channel] = item.Amount
+	}
+	if channelAmounts["stripe"] != 4.00 || channelAmounts["paypal"] != 8.00 {
+		t.Fatalf("渠道退款期望 stripe=$4.00 / paypal=$8.00，实际 %+v", res.Refunds)
 	}
 	if got := e.count(`SELECT count(*) FROM credit_lot WHERE fund_source = 'paid' AND remaining_amount > 0`); got != 0 {
 		t.Fatalf("退款后付费批次应无剩余，实际 %d 个批次有剩余", got)
