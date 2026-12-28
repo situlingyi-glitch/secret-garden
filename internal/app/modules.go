@@ -3,6 +3,8 @@
 package app
 
 import (
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	admin "github.com/secret-garden/secret-garden/internal/modules/admin"
 	adminapi "github.com/secret-garden/secret-garden/internal/modules/admin/api"
 	ai "github.com/secret-garden/secret-garden/internal/modules/ai"
@@ -46,15 +48,29 @@ type Modules struct {
 	Platform   platformapi.Service
 }
 
-// NewModules 构造全部模块的骨架实现（所有方法当前返回 NOT_IMPLEMENTED）。
-func NewModules() Modules {
+// Dependencies 是模块装配所需的基础设施。
+type Dependencies struct {
+	DB          *pgxpool.Pool
+	TokenSecret string // playToken 与试算令牌的 HS256 密钥
+}
+
+// NewModules 构造全部模块。账本与播放模块已接入真实依赖，其余仍为骨架实现。
+func NewModules(deps Dependencies) Modules {
+	playbackSvc := playback.New(playback.Config{
+		Pool:   deps.DB,
+		Secret: deps.TokenSecret,
+	})
 	return Modules{
-		Identity:   identity.New(),
-		Region:     region.New(),
-		Content:    content.New(),
-		Playback:   playback.New(),
-		Commerce:   commerce.New(),
-		Ledger:     ledger.New(),
+		Identity: identity.New(),
+		Region:   region.New(),
+		Content:  content.New(),
+		Playback: playbackSvc,
+		Commerce: commerce.New(),
+		Ledger: ledger.New(ledger.Config{
+			Pool:        deps.DB,
+			Playback:    playbackSvc,
+			QuoteSecret: deps.TokenSecret,
+		}),
 		AI:         ai.New(),
 		Community:  community.New(),
 		Messaging:  messaging.New(),

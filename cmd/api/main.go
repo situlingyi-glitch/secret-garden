@@ -31,9 +31,12 @@ func run() error {
 	defer rt.Close()
 
 	router := httpapi.New(httpapi.Options{
-		Logger:  rt.Logger,
-		Modules: app.NewModules(),
-		Debug:   rt.Config.IsLocal(),
+		Logger: rt.Logger,
+		Modules: app.NewModules(app.Dependencies{
+			DB:          rt.DB,
+			TokenSecret: rt.Config.PlayTokenSecret,
+		}),
+		Debug: rt.Config.IsLocal(),
 		Readiness: []httpserver.Dependency{
 			{Name: "postgres", Ping: rt.DB.Ping},
 			{Name: "redis", Ping: func(ctx context.Context) error { return rt.Redis.Ping(ctx).Err() }},

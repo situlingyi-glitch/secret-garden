@@ -16,10 +16,12 @@ import (
 type Config struct {
 	Env           string
 	MigrationsDir string
-	Log           LogConfig
-	HTTP          HTTPConfig
-	DB            DBConfig
-	Redis         RedisConfig
+	// PlayTokenSecret 用于 HS256 签发 playToken 与试算令牌（生产必须由 KMS/环境注入）。
+	PlayTokenSecret string
+	Log             LogConfig
+	HTTP            HTTPConfig
+	DB              DBConfig
+	Redis           RedisConfig
 }
 
 // LogConfig 日志相关配置。
@@ -60,8 +62,9 @@ func Load() (*Config, error) {
 	_ = godotenv.Load(".env")
 
 	cfg := &Config{
-		Env:           getString("APP_ENV", "local"),
-		MigrationsDir: getString("MIGRATIONS_DIR", "./migrations"),
+		Env:             getString("APP_ENV", "local"),
+		MigrationsDir:   getString("MIGRATIONS_DIR", "./migrations"),
+		PlayTokenSecret: getString("PLAY_TOKEN_SECRET", "dev-play-token-secret-change-me"),
 		Log: LogConfig{
 			Level:  getString("LOG_LEVEL", "info"),
 			Format: getString("LOG_FORMAT", "json"),
@@ -90,6 +93,9 @@ func Load() (*Config, error) {
 
 	if cfg.DB.DSN == "" {
 		return nil, fmt.Errorf("config: DB_DSN 不能为空")
+	}
+	if cfg.PlayTokenSecret == "" {
+		return nil, fmt.Errorf("config: PLAY_TOKEN_SECRET 不能为空")
 	}
 	if cfg.Redis.Addr == "" {
 		return nil, fmt.Errorf("config: REDIS_ADDR 不能为空")
